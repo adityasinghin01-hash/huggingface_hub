@@ -110,6 +110,13 @@ class TestTqdmUtils:
         assert captured.out == ""
         assert "10/10" in captured.err
 
+    def test_tqdm_disabled_when_stderr_is_none(self):
+        # `sys.stderr` is None in apps without a console (e.g. `pythonw` or PyInstaller `--noconsole`).
+        with patch.object(sys, "stderr", None):
+            with tqdm(range(10)) as pbar:
+                assert pbar.disable
+                assert list(pbar) == list(range(10))
+
     def test_tqdm_stream_file(self, capsys):
         enable_progress_bars()
         with SoftTemporaryDirectory() as tmpdir:

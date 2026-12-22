@@ -6,6 +6,7 @@ Everything is mocked: no network, no `hf_xet` runtime. The fake Xet session mimi
 
 import hashlib
 import json
+import sys
 import threading
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -240,6 +241,12 @@ class TestLiveDisplayCounters:
         with patch.object(upload_pipeline.logger, "isEnabledFor", return_value=True):
             display = _LiveDisplay(total_files=10, enabled=False)
         assert display.new_xet_callback() is not None
+
+    def test_display_without_stderr(self):
+        # `sys.stderr` is None in apps without a console (e.g. `pythonw` or PyInstaller `--noconsole`).
+        with patch.object(sys, "stderr", None):
+            display = _LiveDisplay(total_files=10, enabled=True)
+        assert not display._tty
 
 
 class TestUploadPipeline:
